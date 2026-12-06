@@ -1,0 +1,83 @@
+'use strict';
+
+
+(function(){
+
+  var bootArgs = JSON.parse(document.getElementById('boot_args').textContent);
+
+  window.idms = window.idms || {};
+  window.idms.app_config = window.idms.app_config || {};
+  window.idms.app_config.idmswcConfig = window.idms.app_config.idmswcConfig || {};
+  window.idms.app_config.idmswcConfig.formStyle = bootArgs.eyebrowFormStyle;
+
+  var contextUrl = bootArgs.contextUrl;
+  if(contextUrl && contextUrl.substr(-1)==='/') {
+    contextUrl = contextUrl.substr(0, contextUrl.length - 1);
+  }
+  else {
+    contextUrl = '';
+  }
+
+
+  var _bootData = {
+    sstt: encodeURIComponent(bootArgs.sstt),
+    section: bootArgs.section,
+    location: bootArgs.location,
+    data: bootArgs.data,
+    contextUrl: contextUrl,
+    jsLogLevel: bootArgs.jsLogLevel,
+    inSite: bootArgs.inSite,
+    isInternal: bootArgs.isInternal,
+    isEnabledConfirmAccountName: bootArgs.isEnabledConfirmAccountName,
+    isEnabledLandingPagePhoneFormatting: bootArgs.isEnabledLandingPagePhoneFormatting,
+    isLPRCEnabled: bootArgs.isLPRCEnabled,
+    isFindAppleIDEnabled: bootArgs.isFindAppleIDEnabled,
+    countryCode: bootArgs.countryCode
+  };
+
+  Object.keys(bootArgs.additionalData).forEach(function(key) {
+    _bootData.data[key] = bootArgs.additionalData[key];
+  });
+  _bootData.checkBrowserSettings = bootArgs.iForgotUrl + '/checkBrowserSettings';
+  _bootData.backAndNextArrowRequired = bootArgs.backAndNextArrowRequired;
+  _bootData.captchaEnabled = bootArgs.captchaEnabled;
+  _bootData.returnUrl = bootArgs.returnUrl;
+  _bootData.appleidUrl = bootArgs.appleidUrl;
+  _bootData.iforgotHome = bootArgs.iforgotHome;
+  _bootData.isRedesignEnabled = bootArgs.isRedesignEnabled;
+  _bootData.isLandingPageEnabled = bootArgs.isLandingPageEnabled;
+  _bootData.isReactivationFlow = bootArgs.isReactivationFlow;
+
+  window.idms.app_config.bootData = _bootData;
+
+  if (bootArgs.enableStandardsTypeError) {
+    window.idms.app_config.idmswcConfig = window.idms.app_config.idmswcConfig || {};
+    window.idms.app_config.idmswcConfig.errorType = 'standards';
+  }
+
+
+
+  //legacy loc strings, we should add the loc strings manually anymore.
+  //should use locMessages helpers instead
+  var locMessageStrings = [];
+  var locManager = { addString: function(key, value, escape) {
+    if(typeof escape !== 'boolean') {
+      escape = true;
+    }
+    locMessageStrings.push({key: key, value: value, escape: escape});
+  }};
+
+  var localizationStrings = JSON.parse(document.getElementById('localization_strings').textContent);
+  var userLocalizationStrings = JSON.parse(document.getElementById('user_localization_strings').textContent);
+
+  [localizationStrings, userLocalizationStrings].forEach(function (loc) {
+    Object.keys(loc).forEach(function(key) {
+      locManager.addString(key, loc[key].value, loc[key].shouldEscape);
+    });
+  });
+
+  window.idms.app_config.i18n_legacy = locMessageStrings;
+  if (window.idms.app_config.loadAppConfig) {
+    window.idms.app_config.loadAppConfig({appConfig: _bootData.data});
+  }
+})();
